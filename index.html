@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time Series Plot Analyzer V1.0</title>
+<style>
+:root{--page-bg:#f4f7fb;--panel-bg:#fff;--text:#183153;--muted:#66788a;--border:#d9e2ec;--title-bg:#f7faff;--table-head:#edf4fc;--accent:#176dbf}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--page-bg);color:var(--text)}
+body.theme-blue{--page-bg:#f4f7fb;--panel-bg:#fff;--text:#183153;--muted:#66788a;--border:#d9e2ec;--title-bg:#f7faff;--table-head:#edf4fc;--accent:#176dbf}
+body.theme-light{--page-bg:#fff;--panel-bg:#fff;--text:#222;--muted:#666;--border:#ddd;--title-bg:#fafafa;--table-head:#f0f0f0;--accent:#444}
+body.theme-dark{--page-bg:#0b1117;--panel-bg:#18232d;--text:#e8f1f8;--muted:#aab9c7;--border:#344756;--title-bg:#1d2b37;--table-head:#213d4a;--accent:#4db5ff}
+body.theme-minimal{--page-bg:#f8f8f8;--panel-bg:#fff;--text:#222;--muted:#666;--border:#bbb;--title-bg:#e8e8e8;--table-head:#eee;--accent:#444}
+body.theme-pastel{--page-bg:#fff2f8;--panel-bg:#fffaff;--text:#65465f;--muted:#866f8d;--border:#e8c8df;--title-bg:#ffe6f3;--table-head:#f9e5f5;--accent:#b85d98}
+body.theme-digital{--page-bg:#02090c;--panel-bg:#06171d;--text:#baf7ff;--muted:#8bc4cc;--border:#075866;--title-bg:#09252d;--table-head:#123b45;--accent:#00d9ff}
+header{background:linear-gradient(135deg,#0b4f8a,#1684d8);color:white;padding:20px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:27px;margin:0}.sub{font-size:13px;opacity:.86;margin-top:5px}.header-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.version-info{text-align:right;line-height:1.45;white-space:nowrap}.version{font-size:16px;font-weight:bold}.date,.credit{font-size:12px;opacity:.9}
+button,select,input{font:inherit}button{border:1px solid var(--border);background:var(--panel-bg);color:var(--text);border-radius:7px;padding:8px 11px;cursor:pointer}button:hover:not(:disabled){filter:brightness(.96)}button:disabled{opacity:.45;cursor:default}.primary{background:var(--accent);border-color:var(--accent);color:white}
+.theme-bar{max-width:1500px;margin:10px auto 0;padding:0 18px;display:flex;justify-content:flex-end;gap:8px;color:var(--muted);font-size:12px}.theme-bar select{padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel-bg);color:var(--text)}
+main{max-width:1500px;margin:16px auto;padding:0 18px}.panel{background:var(--panel-bg);border:1px solid var(--border);border-radius:10px;margin-bottom:15px;box-shadow:0 3px 14px #14325a12;overflow:hidden}.title{padding:11px 15px;background:var(--title-bg);border-bottom:1px solid var(--border);font-weight:bold;display:flex;justify-content:space-between;align-items:center;gap:10px}.title small{font-size:12px;color:var(--muted);font-weight:normal}.plot-area{padding:12px}.plot-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.plot-toolbar label{font-size:12px;color:var(--muted)}.plot-toolbar input,.plot-toolbar select,.settings input,.settings select{background:var(--panel-bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px}.plot-frame{width:100%;overflow:hidden;border:1px solid var(--border);border-radius:8px;background:var(--panel-bg)}#plot{display:block;width:100%;height:auto;min-height:330px}.series-picker{display:flex;flex-direction:column;gap:6px;min-width:220px}.series-controls{display:flex;flex-wrap:wrap;gap:6px 10px;max-width:520px}.series-option{display:inline-flex;align-items:center;gap:4px;font-size:12px}.series-option input[type=color]{width:25px;height:22px;padding:0;border:0;background:transparent}.cell{user-select:none}.cell input{user-select:text}.plot-note{font-size:11px;color:var(--muted);padding:5px 3px}.plot-controls-bottom{display:flex;flex-direction:column;gap:9px;margin-top:10px}.result-actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid var(--border)}.result-actions button{font-size:14px;padding:9px 13px}.inline-setting{display:flex;gap:7px}.inline-setting input[type=number]{flex:1;min-width:0}.inline-setting input[type=color]{width:42px;padding:3px}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;padding:13px}.setting label{display:block;font-size:11px;font-weight:bold;color:var(--muted);margin-bottom:5px}.setting input,.setting select{width:100%}.checkline{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding-top:18px}
+.toolbar{padding:10px 13px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}.hint{margin-left:auto;color:var(--muted);font-size:11px}.sheet{overflow:auto;max-height:520px}table{border-collapse:collapse;width:max-content;min-width:100%}th,td{border:1px solid var(--border);height:34px}.corner,.rowhead{background:var(--title-bg)}.col-head,.rowhead,.corner{cursor:pointer}.col-head{background:var(--table-head);position:sticky;top:0;z-index:2}.rowhead{position:sticky;left:0;width:52px;text-align:center;color:var(--muted);z-index:2}.corner{position:sticky;left:0;top:0;z-index:4}.colname{padding:3px}.colname input{width:125px;border:0;background:transparent;text-align:center;font-weight:bold;color:var(--text)}.cell{min-width:130px}.cell input{width:100%;height:33px;border:0;padding:6px 8px;outline:none;background:transparent;color:var(--text)}.cell input:focus{box-shadow:inset 0 0 0 2px #5aa1ed}.cell.selected-cell{background:#dcecff!important}.cell.selected-cell input{background:transparent}.selected-header{background:#b9d9f7!important;color:#123d67;font-weight:bold}.status{padding:8px 13px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}.selection-info{font-weight:bold;margin-left:10px}
+body.theme-dark .cell.selected-cell,body.theme-digital .cell.selected-cell{background:#28536a!important}body.theme-dark .cell input,body.theme-digital .cell input{color:var(--text)}body.theme-dark button,body.theme-digital button{background:var(--title-bg);color:var(--text);border-color:var(--border)}body.theme-dark .panel,body.theme-digital .panel{box-shadow:0 8px 24px #0005}body.theme-light header{background:#fff;color:#222;border-bottom:1px solid #ddd}body.theme-minimal header{background:#303030}body.theme-pastel header{background:linear-gradient(135deg,#9c5b88,#e09ac6)}body.theme-digital header{background:#00171e;color:#6ff5ff;border-bottom:1px solid #00d9ff}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:900px){.settings{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.version-info{text-align:left}.settings{grid-template-columns:1fr}.hint{width:100%;margin:0}}
+</style>
+</head>
+<body class="theme-blue">
+<header>
+ <div><h1>Time Series Plot</h1><div class="sub">Engineering data visualization and time-ordered trend analysis</div></div>
+ <div class="header-actions"><div class="version-info"><div class="version">Version V1.5</div><div class="date">Updated: 2026-10-02</div><div class="credit">Developed by Somchard</div></div><button onclick="loadDemo()">Load Demo</button><button onclick="resetAll()">Reset</button></div>
+</header>
+<div class="theme-bar">🎨 Theme <select id="themeSelect" onchange="setTheme(this.value)"><option value="blue">Blue</option><option value="light">Light</option><option value="dark">Dark</option><option value="minimal">Minimal</option><option value="pastel">Pastel</option><option value="digital">Digital</option></select></div>
+<main>
+<section class="panel">
+ <div class="title">📈 Time Series Plot <small id="plotSummary">Select X and Y columns to plot</small></div>
+ <div class="plot-area">
+  <div class="plot-frame"><svg id="plot" viewBox="0 0 1100 470" role="img" aria-label="Time series plot"></svg></div>
+  <div class="plot-note">Data are plotted in worksheet row order. Numeric X values are scaled numerically; text/date values are spaced by observation order.</div>
+  <div class="plot-controls-bottom">
+   <div class="plot-toolbar"><label>X Axis <select id="xCol" onchange="drawPlot()"></select></label><div class="series-picker"><strong>Y Series</strong><div id="seriesControls" class="series-controls"></div></div></div>
+   <div class="result-actions"><button class="primary" onclick="drawPlot()">↻ Update Plot</button><button onclick="copyResult()">📋 Copy Result</button><button onclick="copyPlotImage()">🖼 Copy Result as Image</button><button onclick="downloadPNG()">⬇ PNG</button><button onclick="printResult()">🖨 Print Result</button><button onclick="downloadPlot()">SVG</button><button onclick="exportCSV()">Export CSV</button></div>
+  </div>
+ </div>
+</section>
+<section class="panel">
+ <div class="title">⚙️ Plot Settings <small>Customize titles, lines, markers and reference values</small></div>
+ <div class="settings">
+  <div class="setting"><label>Plot Title</label><input id="plotTitle" value="Time Series Plot" oninput="drawPlot()"></div>
+  <div class="setting"><label>X Axis Label</label><input id="xLabel" value="Time / Observation" oninput="drawPlot()"></div>
+  <div class="setting"><label>Y Axis Label</label><input id="yLabel" value="Measurement" oninput="drawPlot()"></div>
+  <div class="setting"><label>Series Color</label><input id="lineColor" type="color" value="#176dbf" oninput="drawPlot()"></div>
+  <div class="setting"><label>Line Width</label><select id="lineWidth" onchange="drawPlot()"><option value="1">1 px</option><option value="2" selected>2 px</option><option value="3">3 px</option><option value="4">4 px</option></select></div>
+  <div class="setting"><label>Marker Size</label><select id="markerSize" onchange="drawPlot()"><option value="0">None</option><option value="2">Small</option><option value="4" selected>Medium</option><option value="6">Large</option></select></div>
+  <div class="setting"><label>Target / Reference Line</label><div class="inline-setting"><input id="target" type="number" step="any" placeholder="Optional" oninput="drawPlot()"><input id="targetColor" type="color" value="#c2410c" title="Target line color" oninput="drawPlot()"></div></div>
+  <div class="setting"><label>Moving Average Window (0 = Off)</label><div class="inline-setting"><input id="maWindow" type="number" min="0" max="1000" step="1" value="0" oninput="drawPlot()"><input id="maColor" type="color" value="#eab308" title="Moving average color" oninput="drawPlot()"></div></div>
+  <label class="checkline"><input id="showGrid" type="checkbox" checked onchange="drawPlot()"> Show grid</label>
+  <label class="checkline"><input id="showYLabels" type="checkbox" onchange="drawPlot()"> Show Y values on points</label>
+  <label class="checkline"><input id="showTrend" type="checkbox" onchange="drawPlot()"> Linear trend line</label>
+  <label class="checkline"><input id="showMean" type="checkbox" onchange="drawPlot()"> Mean line</label>
+ </div>
+</section>
+<section class="panel">
+ <div class="title"><span>📋 Data Worksheet</span><small>100 Rows × 10 Columns • Excel-style Copy/Paste • Enter / Arrow navigation</small></div>
+ <div class="toolbar">
+  <button onclick="addRow()">＋ Row</button><button onclick="delRow()">− Row</button><button onclick="addCol()">＋ Col</button><button onclick="delCol()">− Col</button><button id="undoBtn" onclick="undo()">↶ Undo</button><button id="redoBtn" onclick="redo()">↷ Redo</button><button onclick="clearAll()">Clear All</button>
+  <span class="hint">Paste from Excel • Click + drag to select cells • Shift+Click extends selection • Enter ↓ • Tab →</span>
+ </div>
+ <div class="sheet" id="sheet"></div><div class="status"><span id="status"></span><span id="selectionInfo" class="selection-info"></span></div>
+</section>
+</main>
+<footer>Time Series Plot Analyzer V1.5 • Developed by Somchard</footer>
+<script>
+const $=id=>document.getElementById(id), THEMES=['blue','light','dark','minimal','pastel','digital'];
+const DEFAULT_ROWS=100,DEFAULT_COLS=10;let R=DEFAULT_ROWS,C=DEFAULT_COLS,D=Array.from({length:R},()=>Array(C).fill('')),H=Array.from({length:C},(_,i)=>'Sample '+String.fromCharCode(65+i)),hist=[],future=[],selectionStart=null,selectionEnd=null,isSelecting=false;
+function setTheme(n){THEMES.forEach(t=>document.body.classList.remove('theme-'+t));document.body.classList.add('theme-'+n);$('themeSelect').value=n;try{localStorage.setItem('timeSeriesTheme',n)}catch(e){}}
+try{let saved=localStorage.getItem('timeSeriesTheme');if(saved&&THEMES.includes(saved))setTheme(saved)}catch(e){}
+function snap(){return JSON.stringify([D,H])}function save(){hist.push(snap());if(hist.length>50)hist.shift();future=[];buttons()}function restore(s){[D,H]=JSON.parse(s);R=D.length;C=H.length;render()}
+function buttons(){$('undoBtn').disabled=!hist.length;$('redoBtn').disabled=!future.length}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function render(){let x='<table><thead><tr><th class="corner"></th>';H.forEach((h,c)=>x+=`<th class="col-head" data-c="${c}" onclick="selectColumn(${c})"><div class="colname"><input value="${esc(h)}" onchange="rename(${c},this.value)" onclick="event.stopPropagation()"></div></th>`);x+='</tr></thead><tbody>';D.forEach((r,i)=>{x+=`<tr><th class="rowhead" onclick="selectRow(${i})">${i+1}</th>`;r.forEach((v,j)=>x+=`<td class="cell" data-r="${i}" data-c="${j}" onmousedown="startSelection(event,${i},${j})" onmouseenter="extendSelection(${i},${j})" onclick="cellClick(event,${i},${j})"><input value="${esc(v)}" data-r="${i}" data-c="${j}" onchange="edit(this)" onfocus="updateSelection(${i},${j})" onkeydown="navigate(event,this)" onpaste="paste(event,this)"></td>`);x+='</tr>'});x+='</tbody></table>';$('sheet').innerHTML=x;$('status').textContent=`${R} rows × ${C} columns`;populate();buttons();drawPlot()}
+function populate(){
+ let oldX=$('xCol').value;
+ $('xCol').innerHTML=H.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');
+ if(oldX<C)$('xCol').value=oldX;
+ renderSeriesControls();
+}
+const palette=['#176dbf','#e4572e','#2a9d65','#8b5cf6','#d39b18','#0891b2','#db2777','#64748b','#65a30d','#9333ea'];
+let seriesState={};
+function renderSeriesControls(){
+ const box=$('seriesControls'); if(!box)return;
+ const prev={...seriesState}; box.innerHTML='';
+ H.forEach((h,i)=>{
+   if(!(i in seriesState))seriesState[i]={on:i===1,color:palette[i%palette.length]};
+   const st=seriesState[i];
+   const wrap=document.createElement('label');wrap.className='series-option';
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!st.on;cb.onchange=()=>{st.on=cb.checked;drawPlot()};
+   const color=document.createElement('input');color.type='color';color.value=st.color;color.title='Series color';color.oninput=()=>{st.color=color.value;drawPlot()};
+   const name=document.createElement('span');name.textContent=h;
+   wrap.append(cb,color,name);box.append(wrap);
+ });
+ Object.keys(seriesState).forEach(k=>{if(+k>=C)delete seriesState[k]});
+}
+function updateSelection(r,c){document.querySelectorAll('.cell input').forEach(x=>x.classList.remove('active-nav'));$('selectionInfo').textContent=`Selected: ${H[c]} / Row ${r+1}`}
+function norm(){if(!selectionStart)return null;let e=selectionEnd||selectionStart;return{r1:Math.min(selectionStart.r,e.r),r2:Math.max(selectionStart.r,e.r),c1:Math.min(selectionStart.c,e.c),c2:Math.max(selectionStart.c,e.c)}}
+function paint(){document.querySelectorAll('.selected-cell,.selected-header').forEach(x=>x.classList.remove('selected-cell','selected-header'));let q=norm();if(!q)return;for(let r=q.r1;r<=q.r2;r++)for(let c=q.c1;c<=q.c2;c++){let el=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);if(el)el.classList.add('selected-cell')}$('selectionInfo').textContent=`Selected: R${q.r1+1}:R${q.r2+1} × C${q.c1+1}:C${q.c2+1}`}
+function startSelection(e,r,c){
+ if(e.button!==0)return;
+ isSelecting=true;selectionStart={r,c};selectionEnd={r,c};paint();
+ const el=document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+ if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}
+}
+function extendSelection(r,c){if(isSelecting){selectionEnd={r,c};paint()}}function cellClick(e,r,c){if(e.shiftKey&&selectionStart){selectionEnd={r,c};paint()}}
+document.addEventListener('mouseup',()=>isSelecting=false);
+document.addEventListener('copy',e=>{
+ const q=norm();if(!q)return;
+ const active=document.activeElement;
+ if(active&&active.matches('.cell input')&&q.r1===q.r2&&q.c1===q.c2&&active.selectionStart!==active.selectionEnd)return;
+ const rows=[];for(let r=q.r1;r<=q.r2;r++)rows.push(D[r].slice(q.c1,q.c2+1).join('\t'));
+ e.clipboardData.setData('text/plain',rows.join('\n'));e.preventDefault();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Delete'&&e.key!=='Backspace')return;
+ const q=norm();if(!q)return;
+ const active=document.activeElement;
+ if(active&&active.matches('.cell input')&&q.r1===q.r2&&q.c1===q.c2&&active.selectionStart!==active.selectionEnd)return;
+ e.preventDefault();save();
+ for(let r=q.r1;r<=q.r2;r++)for(let c=q.c1;c<=q.c2;c++)D[r][c]='';
+ render();
+ const target=document.querySelector(`input[data-r="${q.r1}"][data-c="${q.c1}"]`);
+ if(target)target.focus();
+ selectionStart={r:q.r1,c:q.c1};selectionEnd={r:q.r2,c:q.c2};paint();
+});
+function commit(el){let r=+el.dataset.r,c=+el.dataset.c,v=el.value;if(String(D[r][c])!==String(v)){save();D[r][c]=v;drawPlot()}}function edit(el){commit(el)}function rename(c,v){save();H[c]=v||'Sample '+String.fromCharCode(65+c);render()}
+function focusCell(r,c){r=Math.max(0,Math.min(R-1,r));c=Math.max(0,Math.min(C-1,c));let el=document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);if(el){el.focus();el.select();el.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function navigate(e,el){let r=+el.dataset.r,c=+el.dataset.c,nr=r,nc=c;if(e.key==='Enter'){e.preventDefault();commit(el);nr+=e.shiftKey?-1:1}else if(e.key==='Tab'){e.preventDefault();commit(el);nc+=e.shiftKey?-1:1;if(nc<0){nc=C-1;nr--}if(nc>=C){nc=0;nr++}}else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();commit(el);if(e.key==='ArrowUp')nr--;if(e.key==='ArrowDown')nr++;if(e.key==='ArrowLeft')nc--;if(e.key==='ArrowRight')nc++}else return;nr=Math.max(0,Math.min(R-1,nr));nc=Math.max(0,Math.min(C-1,nc));if(e.shiftKey)selectionEnd={r:nr,c:nc};else selectionStart=selectionEnd={r:nr,c:nc};focusCell(nr,nc);paint()}
+function paste(e,el){let t=(e.clipboardData||window.clipboardData).getData('text/plain');if(!t)return;e.preventDefault();t=t.replace(/\r\n/g,'\n').replace(/\r/g,'\n');if(t.endsWith('\n'))t=t.slice(0,-1);let m=t.split('\n').map(r=>r.split('\t')),r0=+el.dataset.r,c0=+el.dataset.c;save();while(D.length<r0+m.length){D.push(Array(C).fill(''));R++}let nc=Math.max(...m.map(r=>r.length));while(C<c0+nc){C++;H.push('Sample '+String.fromCharCode(64+C));D.forEach(r=>r.push(''))}m.forEach((row,ri)=>row.forEach((v,ci)=>D[r0+ri][c0+ci]=v));render();focusCell(r0,c0)}
+function addRow(){save();D.push(Array(C).fill(''));R++;render()}function delRow(){if(R<=1)return;save();D.pop();R--;render()}function addCol(){save();C++;H.push('Sample '+String.fromCharCode(64+C));D.forEach(r=>r.push(''));render()}function delCol(){if(C<=1)return;save();H.pop();C--;D.forEach(r=>r.pop());render()}
+function clearAll(){save();D=Array.from({length:R},()=>Array(C).fill(''));render()}function resetAll(){R=DEFAULT_ROWS;C=DEFAULT_COLS;D=Array.from({length:R},()=>Array(C).fill(''));H=Array.from({length:C},(_,i)=>'Sample '+String.fromCharCode(65+i));hist=[];future=[];render()}
+function undo(){if(!hist.length)return;future.push(snap());restore(hist.pop())}function redo(){if(!future.length)return;hist.push(snap());restore(future.pop())}
+function selectColumn(c){selectionStart={r:0,c};selectionEnd={r:R-1,c};paint()}function selectRow(r){selectionStart={r,c:0};selectionEnd={r,c:C-1};paint()}
+function valuesFor(col){
+ return D.map((r,i)=>({x:r[+$('xCol').value],y:parseFloat(r[col]),i}))
+   .filter(p=>Number.isFinite(p.y)&&String(p.x??'').trim()!=='');
+}
+function xNumeric(arr){return arr.length>1&&arr.every(p=>Number.isFinite(Number(p.x)))}
+function fmt(v){return Number(v).toLocaleString(undefined,{maximumFractionDigits:3})}
+function drawPlot(){
+ if(!$('plot'))return;
+ const svg=$('plot'),W=1100,Hh=470,L=85,Rr=35,T=55,B=390;
+ const cols=H.map((_,i)=>i).filter(i=>seriesState[i]&&seriesState[i].on);
+ const sets=cols.map(col=>({col,name:H[col],color:seriesState[col].color,data:valuesFor(col)})).filter(z=>z.data.length);
+ const all=sets.flatMap(z=>z.data.map(p=>p.y));
+ const title=$('plotTitle').value||'Time Series Plot';
+ $('plotSummary').textContent=`${all.length?sets[0].data.length:0} observations • ${sets.length} Y series`;
+ if(!sets.length){svg.innerHTML=`<text x="550" y="225" text-anchor="middle" fill="currentColor" font-size="18">Select one or more Y series with numeric data</text>`;return}
+ let min=Math.min(...all),max=Math.max(...all),target=$('target').value;
+ if(target!==''&&Number.isFinite(+target)){min=Math.min(min,+target);max=Math.max(max,+target)}
+ if($('showMean').checked)sets.forEach(z=>{const m=z.data.reduce((a,p)=>a+p.y,0)/z.data.length;min=Math.min(min,m);max=Math.max(max,m)});
+ if(min===max){min-=1;max+=1}const pad=(max-min)*.1;min-=pad;max+=pad;
+ const xdata=sets[0].data, numeric=xNumeric(xdata),xvals=numeric?xdata.map(p=>+p.x):xdata.map((p,i)=>i);
+ let xmin=Math.min(...xvals),xmax=Math.max(...xvals);if(xmin===xmax){xmin-=1;xmax+=1}
+ const xp=i=>L+(xvals[i]-xmin)/(xmax-xmin)*(W-L-Rr),yp=v=>B-(v-min)/(max-min)*(B-T);
+ let out=`<rect x="0" y="0" width="${W}" height="${Hh}" fill="transparent"/><text x="${W/2}" y="27" text-anchor="middle" font-size="19" font-weight="bold" fill="currentColor">${xml(title)}</text>`;
+ for(let i=0;i<=5;i++){const yv=min+(max-min)*i/5,y=yp(yv);if($('showGrid').checked)out+=`<line x1="${L}" y1="${y}" x2="${W-Rr}" y2="${y}" stroke="currentColor" opacity=".13"/>`;out+=`<text x="${L-12}" y="${y+4}" text-anchor="end" font-size="12" fill="currentColor">${fmt(yv)}</text>`}
+ out+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="currentColor"/><line x1="${L}" y1="${B}" x2="${W-Rr}" y2="${B}" stroke="currentColor"/>`;
+ for(let i=0;i<=Math.min(5,xdata.length-1);i++){const idx=Math.round(i*Math.max(0,xdata.length-1)/Math.min(5,xdata.length-1)),x=xp(idx),label=String(xdata[idx].x);out+=`<line x1="${x}" y1="${B}" x2="${x}" y2="${B+5}" stroke="currentColor"/><text x="${x}" y="${B+22}" text-anchor="middle" font-size="11" fill="currentColor">${xml(label.length>16?label.slice(0,13)+'…':label)}</text>`}
+ out+=`<text x="${(L+W-Rr)/2}" y="448" text-anchor="middle" font-size="14" fill="currentColor">${xml($('xLabel').value)}</text><text transform="translate(22 ${(T+B)/2}) rotate(-90)" text-anchor="middle" font-size="14" fill="currentColor">${xml($('yLabel').value)}</text>`;
+ sets.forEach((z,si)=>{
+   const points=z.data.map((p,i)=>`${xp(i)},${yp(p.y)}`).join(' ');
+   out+=`<polyline points="${points}" fill="none" stroke="${z.color}" stroke-width="${$('lineWidth').value}" stroke-linejoin="round" stroke-linecap="round"/>`;
+   const ms=+$('markerSize').value;
+   if(ms)z.data.forEach((p,i)=>{
+     out+=`<circle cx="${xp(i)}" cy="${yp(p.y)}" r="${ms}" fill="${z.color}"><title>${xml(String(p.x))} • ${xml(z.name)}: ${p.y}</title></circle>`;
+     if($('showYLabels').checked)out+=`<text x="${xp(i)+5}" y="${yp(p.y)-7}" font-size="10" fill="${z.color}">${fmt(p.y)}</text>`;
+   });
+   if($('showMean').checked){const m=z.data.reduce((a,p)=>a+p.y,0)/z.data.length;out+=`<line x1="${L}" y1="${yp(m)}" x2="${W-Rr}" y2="${yp(m)}" stroke="${z.color}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".75"/><text x="${W-Rr-4}" y="${yp(m)-5}" text-anchor="end" font-size="10" fill="${z.color}">${xml(z.name)} mean ${fmt(m)}</text>`}
+ });
+ const hline=(v,col,dash,label)=>{const y=yp(v);out+=`<line x1="${L}" y1="${y}" x2="${W-Rr}" y2="${y}" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}"/><text x="${W-Rr-4}" y="${y-6}" text-anchor="end" font-size="11" fill="${col}">${label}: ${fmt(v)}</text>`};
+ if(target!==''&&Number.isFinite(+target))hline(+target,$('targetColor').value,'7 5','Target');
+ if($('showTrend').checked&&sets.length===1&&sets[0].data.length>1){const data=sets[0].data,n=data.length;let sx=0,sy=0,sxx=0,sxy=0;data.forEach((p,i)=>{sx+=i;sy+=p.y;sxx+=i*i;sxy+=i*p.y});const slope=(n*sxy-sx*sy)/(n*sxx-sx*sx),inter=(sy-slope*sx)/n;out+=`<line x1="${xp(0)}" y1="${yp(inter)}" x2="${xp(n-1)}" y2="${yp(inter+slope*(n-1))}" stroke="#9333ea" stroke-width="2" stroke-dasharray="8 5"/>`}
+ const w=+$('maWindow').value;
+ if(w>1&&sets.length===1&&sets[0].data.length>=w){const data=sets[0].data,ma=[];for(let i=w-1;i<data.length;i++){let v=0;for(let j=i-w+1;j<=i;j++)v+=data[j].y;ma.push([xp(i),yp(v/w)])}out+=`<polyline points="${ma.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${$('maColor').value}" stroke-width="2.5"/>`}
+ // Legend
+ let lx=L,ly=48;sets.forEach(z=>{out+=`<line x1="${lx}" y1="${ly}" x2="${lx+22}" y2="${ly}" stroke="${z.color}" stroke-width="3"/><text x="${lx+28}" y="${ly+4}" font-size="12" fill="currentColor">${xml(z.name)}</text>`;lx+=Math.max(95,z.name.length*8+45);if(lx>W-180){lx=L;ly+=17}});
+ svg.innerHTML=out;
+}
+function xml(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function downloadPlot(){let svg=$('plot'),blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Time-Series-Plot.svg';a.click();URL.revokeObjectURL(url)}
+function resultSVG(){
+ const source=$('plot');
+ const computed=getComputedStyle(document.body);
+ const textColor=computed.getPropertyValue('--text').trim()||'#222';
+ const bg=computed.getPropertyValue('--panel-bg').trim()||'#fff';
+ const clone=source.cloneNode(true);
+ clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ clone.setAttribute('width','2200');
+ clone.setAttribute('height','940');
+ clone.querySelectorAll('*').forEach(el=>{
+   ['fill','stroke','color'].forEach(attr=>{
+     const v=el.getAttribute(attr);
+     if(v==='currentColor')el.setAttribute(attr,textColor);
+   });
+ });
+ clone.querySelectorAll('text').forEach(el=>{
+   if(!el.getAttribute('fill')||el.getAttribute('fill')==='currentColor')el.setAttribute('fill',textColor);
+ });
+ const markup=new XMLSerializer().serializeToString(clone);
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="940" viewBox="0 0 1100 470"><rect width="1100" height="470" fill="${bg}"/>${markup.replace(/<svg[^>]*>|<\/svg>/g,'')}</svg>`;
+}
+function makePNGBlob(){
+ return new Promise(resolve=>{
+  const svgText=resultSVG(),blob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob),img=new Image();
+  img.onload=()=>{const canvas=document.createElement('canvas');
+   const ratio=img.naturalWidth/img.naturalHeight||1100/470;
+   canvas.width=2200;canvas.height=Math.round(canvas.width/ratio);
+   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);canvas.toBlob(resolve,'image/png');};
+  img.onerror=()=>{URL.revokeObjectURL(url);resolve(null)};img.src=url;
+ });
+}
+async function copyPlotImage(){
+ try{const blob=await makePNGBlob();if(!blob)throw new Error('PNG render failed');
+  await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);alert('Plot copied as image.');
+ }catch(e){alert('Image clipboard unavailable in this browser. Use PNG export.')}
+}
+async function downloadPNG(){
+ const blob=await makePNGBlob();if(!blob){alert('Could not create PNG.');return}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Time-Series-Result.png';a.click();URL.revokeObjectURL(url);
+}
+function copyResult(){
+ const selected=H.map((_,i)=>i).filter(i=>seriesState[i]&&seriesState[i].on);
+ const lines=[`Time Series Plot: ${$('plotTitle').value}`,`X Axis: ${H[+$('xCol').value]||''}`,`Y Series: ${selected.map(i=>H[i]).join(', ')}`,`Observations: ${selected.length?valuesFor(selected[0]).length:0}`];
+ const text=lines.join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>alert('Plot result copied.')).catch(()=>alert('Clipboard unavailable.'));
+ else alert('Clipboard unavailable.');
+}
+function printResult(){
+ const svgText=resultSVG();
+ const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the plot.');return}
+ w.document.write('<!doctype html><html><head><title>Time Series Plot</title><style>body{font-family:Arial;margin:20px}svg{width:100%;height:auto}@page{size:landscape;margin:10mm}</style></head><body>'+svgText+'</body></html>');
+ w.document.close();w.focus();w.print();
+}
+function exportCSV(){let csv=[H.join(',')].concat(D.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))).join('\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Time-Series-Data.csv';a.click();URL.revokeObjectURL(url)}
+function loadDemo(){
+ save();R=100;C=7;
+ H=['X1 Observation','X2 Elapsed Time','Y1 Cycle Time','Y2 Temperature','Y3 Pressure','Y4 Output','Y5 Vibration'];
+ D=Array.from({length:R},()=>Array(C).fill(''));
+ for(let i=0;i<30;i++){
+   const t=i+1;
+   D[i][0]=String(t);
+   D[i][1]=String((i*5).toFixed(0));
+   D[i][2]=(10.2+0.045*i+Math.sin(i*1.3)*.28).toFixed(2);
+   D[i][3]=(68+0.18*i+Math.sin(i*.7)*1.8).toFixed(2);
+   D[i][4]=(4.8+Math.cos(i*.55)*.22+0.006*i).toFixed(2);
+   D[i][5]=String(Math.round(1850+35*Math.sin(i*.42)+i*2.2));
+   D[i][6]=(1.15+0.012*i+Math.sin(i*.9)*.16).toFixed(3);
+ }
+ seriesState={};render();$('xCol').value='0';
+ Object.keys(seriesState).forEach(k=>seriesState[k].on=(+k>=2));
+ renderSeriesControls();
+ $('plotTitle').value='Time Series – Multi-Series Demo';
+ $('xLabel').value='Observation';
+ $('yLabel').value='Measurement';
+ $('showTrend').checked=false;
+ drawPlot();
+}
+
+render();loadDemo();hist=[];future=[];buttons();
+</script>
+</body></html>
